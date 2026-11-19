@@ -8,7 +8,7 @@
     - name: GitHub
       link: https://github.com
       image: https://github.githubassets.com/favicons/favicon.svg
-      description: 看别人的项目是最好的学习方式。
+      description: 看别人的项目是很有效的学习方式。
     - name: Chrome DevTools
       link: https://developer.chrome.com/docs/devtools/
       image: https://developer.chrome.com/favicon.ico
@@ -32,11 +32,11 @@
     - name: ChatGPT
       link: https://chat.openai.com/
       image: https://chat.openai.com/favicon.ico
-      description: 日常问答、代码解释、文案生成，万能助手。
+      description: 日常问答、代码解释、文案生成，覆盖多种场景。
     - name: Claude
       link: https://claude.ai/
       image: https://claude.ai/favicon.ico
-      description: 长文本理解和代码能力最强的 AI，写技术文档首选。
+      description: 长文本理解和代码能力比较突出，写技术文档时常用。
     - name: v0.dev
       link: https://v0.dev/
       image: https://v0.dev/favicon.ico

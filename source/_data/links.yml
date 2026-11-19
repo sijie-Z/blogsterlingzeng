@@ -8,7 +8,7 @@
     - name: 张鑫旭的博客
       link: https://www.zhangxinxu.com/
       avatar: /images/friends/zhangxinxu.jpg
-      description: CSS 领域最深入的中文博客，每篇都值得反复读
+      description: CSS 内容很有深度的中文博客，每篇都值得反复读
     - name: Eric Terminal
       link: https://blog.ericterminal.com/
       avatar: https://assets.ericterminal.com/logo-transparent.png
@@ -28,4 +28,4 @@
     - name: MDN Web Docs
       link: https://developer.mozilla.org/
       avatar: https://developer.mozilla.org/favicon.ico
-      description: Web 开发的权威文档，遇到不确定的 API 先查这里
+      description: Web 开发常用文档，遇到不确定的 API 先查这里

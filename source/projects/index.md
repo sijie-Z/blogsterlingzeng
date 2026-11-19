@@ -10,7 +10,7 @@ date: 2026-08-28 10:00:00
 
 下面三个项目分别回答三个问题：**怎么把密钥管住**（MiQroGate）、**一个信号到底能不能投资**（quant_platform）、**RAG 的效果差在检索还是生成**（DocMind）。每个案例都写了问题、取舍、证据和边界——包括没做成的部分。
 
-- 最值得先看：[MiQroGate](#miqrogate) · [quant_platform](#quant-platform) · [DocMind](#docmind)
+- 建议先看：[MiQroGate](#miqrogate) · [quant_platform](#quant-platform) · [DocMind](#docmind)
 - 更快的方式：看[系列文章](/series/)、[简历](/resume/)，或直接发邮件至 [19150649985@163.com](mailto:19150649985@163.com)（优先）
 
 ---
