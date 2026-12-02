@@ -61,7 +61,7 @@
     "sterlingzeng"
   ],
   "devDependencies": {
-    "puppeteer-core": "^24.0.0"
+    "puppeteer-core": "^25.19.0"
   },
   "author": "Sterling Zeng",
   "license": "MIT"
