@@ -416,7 +416,7 @@ a.post-series-item-title:hover {
 }
 
 .series-index-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: rgba(37, 99, 235, 0.35);
   box-shadow: var(--shadow-md);
 }
@@ -428,12 +428,20 @@ a.post-series-item-title:hover {
   letter-spacing: 0.05em;
 }
 
-.series-index-name {
+.series-index-name,
+.markdown-body .series-index-card .series-index-name:not(.not-markdown) {
   margin: 0;
+  padding: 0;
+  border-bottom: 0;
   color: var(--text-primary);
   font-size: 1.22rem;
   font-weight: 700;
   line-height: 1.4;
+}
+
+/* 主题给 .markdown-body a 加下划线、给 h2 加 2.5rem + 下边框；整卡是链接，需要单独复位 */
+.markdown-body a.series-index-card:not(.not-markdown) {
+  text-decoration: none;
 }
 
 .series-index-desc {
@@ -621,7 +629,7 @@ a.post-series-item-title:hover {
 }
 
 .archive-series-card:hover .archive-series-arrow {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 @media (max-width: 640px) {

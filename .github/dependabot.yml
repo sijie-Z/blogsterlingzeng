@@ -1,21 +1,44 @@
+# 小型静态博客，依赖更新频率低：统一改为 monthly，并把 minor+patch 合并成单个 group，减少分支/PR 噪音。
+# hexo 系与主题的 major 升级需人工评估（主题 2.9.0 由 scripts/theme-patch.js 按模板文本打补丁），故忽略其 semver-major。
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
+      interval: monthly
+    open-pull-requests-limit: 3
     labels:
       - "dependencies"
     commit-message:
       prefix: "chore(deps):"
+    groups:
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "hexo"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "hexo-*"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "hexo-theme-redefine"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
     labels:
       - "ci"
     commit-message:
       prefix: "ci(deps):"
+    groups:
+      actions:
+        patterns:
+          - "*"

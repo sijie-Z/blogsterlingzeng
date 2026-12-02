@@ -7769,3 +7769,236 @@ footer.footer.at-bottom .footer-utility {
     display: none;
   }
 }
+
+/* MOTION SYSTEM — 统一动效：hover 位移≤2px、缩放≤1.02、无旋转/回弹/无限循环；入场≤0.3s、位移≤8px */
+:root {
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ===== 入场 keyframes ===== */
+@keyframes cjEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 首页“阅读全文”箭头（卡片本身的入场/位移已在编辑式改造中移除） ===== */
+.home-article-meta-info-container > a {
+  transition: color var(--motion-fast) var(--ease-out), gap var(--motion-fast) var(--ease-out);
+}
+.home-article-meta-info-container > a:hover i {
+  transform: translateX(2px);
+}
+
+/* ===== 页面入场：只做位移，不动 opacity，避免压低 LCP ===== */
+@keyframes pageEnter {
+  from { transform: translateY(6px); }
+  to   { transform: translateY(0); }
+}
+.page-container {
+  animation-duration: 0.28s;
+  animation-timing-function: var(--ease-out);
+}
+
+/* ===== 侧栏头像 ===== */
+.sidebar-content .avatar img:hover {
+  transform: none;
+  animation: none;
+}
+
+/* ===== 侧栏链接 ===== */
+.sidebar-links .links {
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+/* ===== 正文图片 ===== */
+.article-content img:hover {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* ===== 回到顶部 ===== */
+.tool-scroll-to-top {
+  transition: transform var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out),
+              border-color var(--motion-base) var(--ease-out) !important;
+}
+.tool-scroll-to-top:hover {
+  transform: translateY(-2px) !important;
+}
+
+/* ===== 分页 ===== */
+a.page-number,
+a.extend {
+  transition: color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+/* ===== 归档 ===== */
+.archive-container .archive-item {
+  transition: border-bottom-color var(--motion-fast) var(--ease-out),
+              padding-left var(--motion-fast) var(--ease-out);
+}
+
+/* ===== 相关文章 ===== */
+.related-post-item {
+  transition: color var(--motion-base) var(--ease-out),
+              background-color var(--motion-base) var(--ease-out),
+              border-color var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out),
+              transform var(--motion-base) var(--ease-out);
+}
+.related-post-item:hover {
+  transform: translateY(-2px);
+}
+.related-post-item:hover .related-post-cover {
+  transform: scale(1.02);
+}
+
+/* ===== 项目卡片 ===== */
+.project-card {
+  transition: color var(--motion-base) var(--ease-out),
+              background-color var(--motion-base) var(--ease-out),
+              border-color var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out),
+              transform var(--motion-base) var(--ease-out);
+}
+.project-card:hover {
+  transform: translateY(-2px);
+}
+
+/* ===== 计时器按钮 ===== */
+.nb-timer-btns button {
+  transition: color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+/* ===== 点赞按钮 ===== */
+.article-stats .like-btn {
+  transition: color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+.article-stats .like-btn.liked i {
+  animation: none;
+}
+.post-page-stats .like-btn {
+  transition: color var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
+}
+
+/* ===== 友链 ===== */
+.friends-link-container .group {
+  transition: color var(--motion-base) var(--ease-out),
+              background-color var(--motion-base) var(--ease-out),
+              border-color var(--motion-base) var(--ease-out),
+              box-shadow var(--motion-base) var(--ease-out),
+              transform var(--motion-base) var(--ease-out);
+  animation: cjEnter 0.28s var(--ease-out) both;
+}
+.friends-link-container .group:nth-child(1) { animation-delay: 0s; }
+.friends-link-container .group:nth-child(2) { animation-delay: 0.04s; }
+.friends-link-container .group:nth-child(3) { animation-delay: 0.08s; }
+.friends-link-container .group:nth-child(4) { animation-delay: 0.12s; }
+.friends-link-container .group:nth-child(5) { animation-delay: 0.16s; }
+.friends-link-container .group:nth-child(n+6) { animation-delay: 0.2s; }
+
+.friends-link-container .group:hover {
+  transform: translateY(-2px);
+}
+.friends-link-container .group:active {
+  transform: translateY(-2px);
+}
+.friends-link-container .group:hover img {
+  transform: none;
+  animation: none;
+}
+
+/* ===== reveal ===== */
+.reveal {
+  transform: translateY(8px);
+  transition: transform 0.28s var(--ease-out),
+              opacity 0.28s var(--ease-out);
+}
+
+/* ===== 侧栏工具抽屉 ===== */
+@keyframes cjToolsSlideIn {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.side-tools-container .hidden-tools-list.show {
+  animation: cjToolsSlideIn 0.22s var(--ease-out) both;
+}
+
+/* ===== 阅读工具滚动隐藏 ===== */
+html.cj-scroll-down .read-toggle,
+html.cj-scroll-down .mobile-cite {
+  transform: translateY(8px);
+}
+
+/* ===== 减弱动效偏好 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .home-article-meta-info-container > a,
+  .home-article-meta-info-container > a:hover i,
+  .sidebar-content .avatar img:hover,
+  .sidebar-links .links,
+  .article-content img:hover,
+  .tool-scroll-to-top,
+  .tool-scroll-to-top:hover,
+  a.page-number,
+  a.extend,
+  .archive-container .archive-item,
+  .page-container,
+  .related-post-item,
+  .related-post-item:hover,
+  .related-post-item:hover .related-post-cover,
+  .project-card,
+  .project-card:hover,
+  .nb-timer-btns button,
+  .article-stats .like-btn,
+  .article-stats .like-btn.liked i,
+  .post-page-stats .like-btn,
+  .friends-link-container .group,
+  .friends-link-container .group:hover,
+  .friends-link-container .group:active,
+  .friends-link-container .group:hover img,
+  .reveal,
+  .side-tools-container .hidden-tools-list.show,
+  html.cj-scroll-down .read-toggle,
+  html.cj-scroll-down .mobile-cite,
+  .archive-series-card:hover .archive-series-arrow {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .home-article-meta-info-container > a:hover i,
+  .sidebar-content .avatar img:hover,
+  .article-content img:hover,
+  .tool-scroll-to-top:hover,
+  .related-post-item:hover,
+  .related-post-item:hover .related-post-cover,
+  .project-card:hover,
+  .friends-link-container .group:hover,
+  .friends-link-container .group:active,
+  .friends-link-container .group:hover img,
+  .archive-series-card:hover .archive-series-arrow {
+    transform: none !important;
+  }
+}
+
+/* 首屏底部：下滑按钮与社交胶囊之前贴在一起，像一个整体控件；拉开间距让两者各自可识别 */
+@media (min-width: 901px) {
+  .home-banner-container .absolute.bottom-0\.5 {
+    gap: 12px;
+  }
+}
