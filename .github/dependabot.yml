@@ -19,13 +19,8 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      - dependency-name: "hexo"
-        update-types:
-          - "version-update:semver-major"
-      - dependency-name: "hexo-*"
-        update-types:
-          - "version-update:semver-major"
-      - dependency-name: "hexo-theme-redefine"
+      # 所有 npm 大版本都人工评估：主题按模板文本打补丁，测试依赖 puppeteer/image-size 的 API
+      - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
 
