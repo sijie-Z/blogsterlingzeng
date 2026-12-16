@@ -2475,6 +2475,11 @@ html.dark .nb-timer-btn:hover {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
+  /* 打开时 visibility 立即生效：淡入期间也能点中选项，快速点击不再穿透到正文 */
+  transition:
+    opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s,
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .nb-opt {
