@@ -8227,3 +8227,27 @@ body:has(.home-sidebar-container) .pet-toggle {
     max-width: 100%;
   }
 }
+
+/* 5. 独立页大标题：主题用次级灰色，暗色下对比不足；改用主文字色 */
+.page-title-header,
+.tagcloud-header {
+  color: var(--default-text-color);
+  letter-spacing: -0.01em;
+}
+
+/* 6. 标签云计数：主题 1.5rem 大数字盖过标签名，改为与标签同级的小徽标 */
+.tagcloud-content .tag-list[data-show-value] a::after {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  min-width: 0;
+  padding: 1px 7px;
+  margin-left: 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 7. 工具箱暗色：深色 favicon（GitHub 等）在深底上看不见，给图标底座浅色 */
+
+html.dark a.group .w-12.h-12.bg-second-background-color {
+  background: #e8edf5;
+}
