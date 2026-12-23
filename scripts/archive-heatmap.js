@@ -146,12 +146,18 @@ hexo.extend.filter.register('after_render:html', function (str, locals) {
   const cells = [];
   const monthLabels = [];
   let lastMonth = -1;
+  let lastLabelWeek = -99;
   for (let w = 0; w < WEEKS; w++) {
     const weekStart = start.clone().add(w, 'weeks');
     const month = weekStart.month();
     if (month !== lastMonth) {
+      if (w - lastLabelWeek < 2 && monthLabels.length) {
+        // 首周恰好落在月末几天时，用紧邻的完整月替换，避免两个月标撞成 "5月6月"
+        monthLabels.pop();
+      }
       monthLabels.push(`<text class="wh-month" x="${LEFT + w * STEP}" y="10">${month + 1}月</text>`);
       lastMonth = month;
+      lastLabelWeek = w;
     }
     for (let d = 0; d < 7; d++) {
       const date = weekStart.clone().add(d, 'days');

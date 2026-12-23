@@ -104,8 +104,8 @@
 
 .video-filter.is-active {
   color: #fff;
-  border-color: var(--primary-color);
-  background: var(--primary-color);
+  border-color: var(--primary-color-strong, var(--primary-color));
+  background: var(--primary-color-strong, var(--primary-color));
 }
 
 .video-import input {
@@ -270,9 +270,14 @@
   height: 46px;
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.58);
+  background: rgba(15, 23, 42, 0.72);
   color: #fff;
-  backdrop-filter: blur(6px);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.video-card:hover .video-card-play {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.7);
 }
 
 .video-card-play::before {
@@ -366,12 +371,17 @@
   height: 34px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.58);
+  background: rgba(15, 23, 42, 0.72);
   color: #fff;
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(6px);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.video-card-fav:hover {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(255, 255, 255, 0.65);
 }
 
 .video-card-fav[aria-pressed="true"] {
@@ -429,6 +439,11 @@
 }
 
 /* 播放器 */
+@keyframes videoDialogIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .video-dialog {
   position: fixed;
   inset: 0;
@@ -442,6 +457,10 @@
   background: var(--bg-card-solid);
   color: var(--text-primary);
   box-shadow: var(--shadow-xl);
+}
+
+.video-dialog[open] {
+  animation: videoDialogIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .video-dialog::backdrop {
@@ -492,9 +511,14 @@
   gap: 16px;
 }
 
-.video-dialog-heading h2 {
+.video-dialog-heading h2,
+.markdown-body .video-dialog-heading h2:not(.not-markdown) {
   margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  color: var(--text-primary);
   font-size: 1.1rem;
+  font-weight: 650;
   line-height: 1.5;
 }
 
@@ -524,6 +548,10 @@
 .video-dialog-fav[aria-pressed="true"] {
   color: #b45309;
   border-color: rgba(251, 191, 36, 0.55);
+}
+
+html.dark .video-dialog-fav[aria-pressed="true"] {
+  color: #fbbf24;
 }
 
 .video-fav-icon {
@@ -591,7 +619,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .video-card,
-  .video-card-cover img {
+  .video-card-cover img,
+  .video-card-play,
+  .video-card-fav {
     transition: none;
+  }
+
+  .video-dialog[open] {
+    animation: none;
   }
 }

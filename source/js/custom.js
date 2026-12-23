@@ -152,7 +152,8 @@
         // 而不是直接离开文章(Swup 的滚动插件只会 replaceState)。
         try { history.pushState(null, '', href); } catch (_) {}
       }
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }, true);
   }
 
@@ -358,7 +359,7 @@
   // Link previews — 桌面端悬停文章内链时显示标题/摘要/封面
   // ============================
   function initLinkPreviews() {
-    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
     if (window.innerWidth < 1024) return;
 
     let data = null;
@@ -367,6 +368,8 @@
     let card = null;
     let current = null;
     let timer = 0;
+    let anchorY = 0;
+    let anchorX = 0;
 
     const load = () => {
       if (requested) return Promise.resolve(data);
@@ -401,6 +404,7 @@
 
     const hide = () => {
       clearTimeout(timer);
+      timer = 0;
       current = null;
       if (card) {
         card.classList.remove('show');
@@ -432,6 +436,8 @@
       if (top + height > window.innerHeight - 12) top = Math.max(12, window.innerHeight - height - 12);
       el.style.left = Math.round(left) + 'px';
       el.style.top = Math.round(top) + 'px';
+      anchorY = window.scrollY;
+      anchorX = window.scrollX;
       el.classList.add('show');
       el.setAttribute('aria-hidden', 'false');
     };
@@ -444,7 +450,10 @@
       if (!href.startsWith('/') || href.startsWith('//')) return;
       if (link.querySelector('img') || link.classList.contains('headerlink')) return;
       clearTimeout(timer);
+      anchorY = window.scrollY;
+      anchorX = window.scrollX;
       timer = setTimeout(() => {
+        timer = 0;
         const path = href.split('#')[0].split('?')[0];
         load().then(map => {
           const info = map && map[path];
@@ -456,6 +465,7 @@
     };
 
     document.addEventListener('mouseover', e => {
+      if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
       const link = linkFrom(e);
       if (!link || link === current) return;
       if (link.contains(e.relatedTarget)) return;
@@ -467,6 +477,7 @@
       if (!link) return;
       if (link.contains(e.relatedTarget)) return;
       clearTimeout(timer);
+      timer = 0;
       if (current === link) hide();
     });
 
@@ -481,7 +492,11 @@
       if (link && current === link) hide();
     });
 
-    window.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (!current && !timer) return;
+      if (Math.abs(window.scrollY - anchorY) < 4 && Math.abs(window.scrollX - anchorX) < 4) return;
+      hide();
+    }, { passive: true });
     document.addEventListener('click', hide, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') hide();
@@ -521,6 +536,8 @@
     let card = null;
     let current = null;
     let timer = 0;
+    let anchorY = 0;
+    let anchorX = 0;
 
     const ensureCard = () => {
       if (card && document.body.contains(card)) return card;
@@ -534,6 +551,7 @@
 
     const hide = () => {
       clearTimeout(timer);
+      timer = 0;
       current = null;
       if (card) {
         card.classList.remove('show');
@@ -559,6 +577,8 @@
       if (top + height > window.innerHeight - 12) top = Math.max(12, window.innerHeight - height - 12);
       el.style.left = Math.round(left) + 'px';
       el.style.top = Math.round(top) + 'px';
+      anchorY = window.scrollY;
+      anchorX = window.scrollX;
       el.classList.add('show');
       el.setAttribute('aria-hidden', 'false');
     };
@@ -568,7 +588,10 @@
 
     const schedule = ref => {
       clearTimeout(timer);
+      anchorY = window.scrollY;
+      anchorX = window.scrollX;
       timer = setTimeout(() => {
+        timer = 0;
         let id = (ref.getAttribute('href') || '').slice(1);
         try { id = decodeURIComponent(id); } catch (e) {}
         const note = document.getElementById(id);
@@ -588,6 +611,7 @@
       const ref = refFrom(e);
       if (!ref || ref.contains(e.relatedTarget)) return;
       clearTimeout(timer);
+      timer = 0;
       if (current === ref) hide();
     });
 
@@ -601,7 +625,11 @@
       if (ref && current === ref) hide();
     });
 
-    window.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (!current && !timer) return;
+      if (Math.abs(window.scrollY - anchorY) < 4 && Math.abs(window.scrollX - anchorX) < 4) return;
+      hide();
+    }, { passive: true });
     document.addEventListener('click', hide, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') hide();
@@ -1505,6 +1533,7 @@
 
   // SPA 换页后把焦点交给新页面标题,键盘/读屏用户不用重新 Tab 一遍导航
   function focusRouteTarget() {
+    if (document.querySelector('.search-pop-overlay.active, dialog[open], .mn-sheet.is-open, #read-sheet.is-open')) return;
     const target = document.querySelector('.article-content h1, .main-content h1') ||
       document.getElementById('main-content');
     if (!target) return;
@@ -2543,10 +2572,13 @@
       // 滚动方向相关的逻辑都放在 rAF 里:scroll 事件本身只做节流,
       // 避免每个事件都做 DOM 查询 / class 切换。
       if (fromScroll) {
-        const prevY = Number.isFinite(window.__cjLastScrollY) ? window.__cjLastScrollY : 0;
+        const prevY = Number.isFinite(window.__cjLastScrollY) ? window.__cjLastScrollY : scrollTop;
+        const delta = scrollTop - prevY;
         window.__cjLastScrollY = scrollTop;
 
-        const hideFloats = scrollTop > 220 && scrollTop > prevY + 8;
+        let hideFloats = !!window.__cjFloatsHidden;
+        if (scrollTop <= 160 || delta < -8) hideFloats = false;
+        else if (scrollTop > 220 && delta > 8) hideFloats = true;
         if (hideFloats !== window.__cjFloatsHidden) {
           window.__cjFloatsHidden = hideFloats;
           document.documentElement.classList.toggle('cj-scroll-down', hideFloats);
@@ -2583,6 +2615,9 @@
       if (footer) {
         const remaining = maxScroll - scrollTop;
         const atBottom = footer.classList.contains('at-bottom');
+        if (maxScroll > 220 && footer.dataset.cjShort === '1') {
+          delete footer.dataset.cjShort;
+        }
         const shortPage = footer.dataset.cjShort === '1';
         // 触底后页脚变回静态文档流,高度变大;用更大的回退阈值避免抖动。
         // 内容本来就装得下一屏时标记为短页面并保持静态,否则固定胶囊会盖住页尾入口。
@@ -3876,34 +3911,59 @@
   // ============================
   function initMouseFollower() {
     if ('ontouchstart' in window) return;
+    if (window.matchMedia && (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    )) return;
     if (document.querySelector('.mouse-follower')) return;
     const follower = document.createElement('div');
     follower.className = 'mouse-follower';
     document.body.appendChild(follower);
 
-    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-    let followerX = mouseX, followerY = mouseY;
-    let lastX = mouseX;
+    let mouseX = 0, mouseY = 0;
+    let followerX = 0, followerY = 0;
+    let initialized = false;
     let rafId = null;
-
-    follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px)`;
+    let idleTimer = 0;
 
     function animate() {
-      followerX += (mouseX - followerX) * 0.06;
-      followerY += (mouseY - followerY) * 0.06;
-      const scaleX = (mouseX > lastX + 2) ? -1 : 1;
-      lastX = mouseX;
-      follower.style.transform = 'translate(' + (followerX - 16) + 'px, ' + (followerY - 16) + 'px) scaleX(' + scaleX + ')';
+      followerX += (mouseX - followerX) * 0.14;
+      followerY += (mouseY - followerY) * 0.14;
+      follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px)`;
       // 追到目标后停止 rAF,鼠标再次移动时重启
-      const moving = Math.abs(mouseX - followerX) > 0.1 || Math.abs(mouseY - followerY) > 0.1;
+      const moving = Math.abs(mouseX - followerX) > 0.25 || Math.abs(mouseY - followerY) > 0.25;
       rafId = moving ? requestAnimationFrame(animate) : null;
     }
 
-    document.addEventListener('mousemove', e => {
+    function hide() {
+      clearTimeout(idleTimer);
+      idleTimer = 0;
+      follower.classList.remove('is-active');
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    document.addEventListener('pointermove', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       mouseX = e.clientX;
       mouseY = e.clientY;
-      if (!rafId) rafId = requestAnimationFrame(animate);
-    });
+      if (!initialized) {
+        initialized = true;
+        followerX = mouseX;
+        followerY = mouseY;
+        follower.style.transform = `translate(${followerX - 16}px, ${followerY - 16}px)`;
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(animate);
+      }
+      follower.classList.add('is-active');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => follower.classList.remove('is-active'), 650);
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', hide);
+    window.addEventListener('blur', hide);
   }
 
   // ============================
@@ -4236,6 +4296,8 @@
     }
     closeCodeFullscreen();
     document.documentElement.classList.remove('cj-scroll-down');
+    window.__cjFloatsHidden = false;
+    window.__cjLastScrollY = window.scrollY;
     // 全局监听在整个会话只注册一次(脚本每次换页都会重新执行)
     onceGlobal('smoothScroll', initSmoothScroll);
     onceGlobal('keyboard', initKeyboardShortcuts);
@@ -4476,8 +4538,9 @@
       if (!state.active) state.desiredDark = html.classList.contains('dark');
       const next = !state.desiredDark;
       state.desiredDark = next;
-      const x = e.clientX || window.innerWidth / 2;
-      const y = e.clientY || window.innerHeight / 2;
+      const rect = (!e.clientX && !e.clientY) ? btn.getBoundingClientRect() : null;
+      const x = e.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+      const y = e.clientY || (rect ? rect.top + rect.height / 2 : window.innerHeight / 2);
       switchTheme(() => toggleDarkManually(next), x, y);
     }, true);
   }

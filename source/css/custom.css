@@ -954,6 +954,27 @@ a.page-number.current {
   border: 1px solid var(--border-color);
 }
 
+.search-pop-overlay {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.16s ease, background-color 0.16s ease, visibility 0s linear 0.16s;
+}
+
+.search-pop-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.16s ease, background-color 0.16s ease, visibility 0s;
+}
+
+.search-pop-overlay .search-popup {
+  transform: translateY(-6px) scale(0.98);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.search-pop-overlay.active .search-popup {
+  transform: translateY(0) scale(1);
+}
+
 /* ========================================
    FOOTER RUNTIME — odometer 等宽字体修复
    数字位宽度由隐藏 spacer('8')撑开,非等宽字体下数字间出现
@@ -1001,16 +1022,7 @@ footer.footer .info-container {
   justify-content: center;
   gap: 18px;
   flex-wrap: nowrap;
-  transition:
-    left 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    right 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    box-shadow 0.3s ease,
-    background-color 0.3s ease;
+  transition: opacity 0.22s ease, background-color 0.22s ease;
 }
 
 /* 长页只在触底展开静态页脚;初始 HTML 就隐藏,避免初始化前闪一下 */
@@ -1420,22 +1432,12 @@ footer.footer .info-container .footer-runtime {
 /* ========================================
    PAGE TRANSITIONS
    ======================================== */
-.page-container {
-  animation: pageEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Swup 换页时由 SwupSlideTheme 负责过渡,避免双重动画 */
+/* .page-container 包裹了 fixed 的导航/搜索弹层/抽屉/页脚，对它做 transform 动画
+   不仅会在 Swup 换页末尾重触发双重入场与导航跳动，还会创建 containing block 把
+   .search-pop-overlay 拉成整页高度；页面入场统一交给 SwupSlideTheme 里的正文。 */
+.page-container,
 html.is-animating .page-container {
   animation: none;
-}
-
-@keyframes pageEnter {
-  from {
-    transform: translateY(10px);
-  }
-  to {
-    transform: translateY(0);
-  }
 }
 
 /* ========================================
@@ -2610,7 +2612,7 @@ html.dark .nb-timer-btns button {
 
 .flashlight-mode { cursor: none; }
 .flashlight-mode .nb-controls, .flashlight-mode .nb-theme-btn, .flashlight-mode .nb-dark-btn, .flashlight-mode .nb-timer-btn { cursor: pointer; }
-.flashlight-mode .mouse-follower { opacity: 0; }
+.flashlight-mode .mouse-follower { opacity: 0 !important; }
 
 .flashlight-mode .page-container,
 .flashlight-mode .home-banner-container,
@@ -2631,10 +2633,14 @@ html.dark .nb-timer-btns button {
   z-index: 9997;
   left: 0;
   top: 0;
-  will-change: transform;
+  opacity: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(var(--card-sheen-rgb, 10, 132, 255), 0.25) 0%, transparent 70%);
-  transition: opacity 0.3s ease;
+  transition: opacity 0.24s ease;
+}
+
+.mouse-follower.is-active {
+  opacity: 1;
 }
 
 /* ========================================
@@ -7514,6 +7520,7 @@ footer.footer.at-bottom .info-container {
   border-radius: 0;
   background: transparent !important;
   box-shadow: none;
+  transition: opacity 0.22s ease;
 }
 
 html.dark footer.footer.at-bottom .info-container {
@@ -7796,16 +7803,6 @@ footer.footer.at-bottom .footer-utility {
   transform: translateX(2px);
 }
 
-/* ===== 页面入场：只做位移，不动 opacity，避免压低 LCP ===== */
-@keyframes pageEnter {
-  from { transform: translateY(6px); }
-  to   { transform: translateY(0); }
-}
-.page-container {
-  animation-duration: 0.28s;
-  animation-timing-function: var(--ease-out);
-}
-
 /* ===== 侧栏头像 ===== */
 .sidebar-content .avatar img:hover {
   transform: none;
@@ -7964,7 +7961,6 @@ html.cj-scroll-down .mobile-cite {
   a.page-number,
   a.extend,
   .archive-container .archive-item,
-  .page-container,
   .related-post-item,
   .related-post-item:hover,
   .related-post-item:hover .related-post-cover,
@@ -7982,6 +7978,9 @@ html.cj-scroll-down .mobile-cite {
   .side-tools-container .hidden-tools-list.show,
   html.cj-scroll-down .read-toggle,
   html.cj-scroll-down .mobile-cite,
+  .search-pop-overlay,
+  .search-pop-overlay.active,
+  .search-pop-overlay .search-popup,
   .archive-series-card:hover .archive-series-arrow {
     animation: none !important;
     transition-duration: 0.01ms !important;
@@ -8005,5 +8004,226 @@ html.cj-scroll-down .mobile-cite {
 @media (min-width: 901px) {
   .home-banner-container .absolute.bottom-0\.5 {
     gap: 12px;
+  }
+}
+
+/* ========================================
+   UI & LAYOUT REFINEMENTS — 文章页、首页浮层、次级页标题层级、友链
+   ======================================== */
+
+/* 1. 文章右侧目录卡片：压缩目录内文章标题占高，让目录条目进首屏 */
+.post-toc .page-title {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: var(--text-tertiary) !important;
+  margin: 0 0 8px !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 右侧作者卡操作按钮统一尺寸，6 个入口排在同一行 */
+.post-side-author-links {
+  gap: 4px;
+}
+
+.post-side-author-links a,
+.post-side-author-links button.post-side-copy-md,
+.post-side-author-links button.post-side-share {
+  min-width: 24px;
+  width: 24px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+/* 文章元信息头像对齐到作者名顶部，不再掉到阅读数/点赞行 */
+.post-page-container .article-header {
+  align-items: flex-start !important;
+}
+
+.post-page-container .article-header .avatar {
+  margin-top: 2px;
+}
+
+/* 文章封面标题降噪：避免 48px 大方块盖住半张以上封面 */
+html body .article-title-cover {
+  font-size: clamp(1.5rem, 2.2vw, 2rem) !important;
+  line-height: 1.38 !important;
+  padding: 0.85rem 1.25rem !important;
+  text-align: left !important;
+  text-wrap: balance;
+}
+
+@media (max-width: 480px) {
+  html body .article-title-cover {
+    margin: 0.75rem !important;
+    padding: 0.65rem 0.9rem !important;
+    font-size: 1.2rem !important;
+    line-height: 1.38 !important;
+    text-align: left !important;
+  }
+}
+
+/* 移动端文章统计行：紧凑间距，确保阅读数/点赞/Aa/引用尽量同排 */
+@media (max-width: 880px) {
+  .post-page-stats {
+    gap: 6px 8px;
+  }
+
+  .post-page-stats .like-btn {
+    padding: 5px 10px;
+    font-size: 0.84rem;
+  }
+}
+
+/* 2. 首页桌面悬浮入口：音乐与宠物移到右下侧，不再挡住左侧栏头像/昵称 */
+body:has(.home-sidebar-container) .music-toggle {
+  left: auto;
+  right: 24px;
+  bottom: 210px;
+}
+
+body:has(.home-sidebar-container) .pet-toggle {
+  left: auto;
+  right: 24px;
+  bottom: 262px;
+}
+
+@media screen and (max-width: 1500px) and (min-width: 901px) {
+  body:has(.home-sidebar-container) .music-toggle {
+    left: auto;
+    right: 20px;
+    bottom: 18px;
+  }
+
+  body:has(.home-sidebar-container) .pet-toggle {
+    left: auto;
+    right: 20px;
+    bottom: 70px;
+  }
+}
+
+/* 移动端首页快捷入口保留项目/简历/系列标签，避免孤立副标题 */
+@media screen and (max-width: 640px) {
+  .home-start-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 8px;
+    position: relative;
+  }
+
+  .home-start-card::after {
+    position: absolute;
+    right: 8px;
+    top: 10px;
+    margin-left: 0;
+    font-size: 0.78rem;
+  }
+
+  .home-start-kicker {
+    display: block;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+
+  .home-start-desc {
+    display: none;
+  }
+
+  .home-start-title {
+    font-size: 0.84rem;
+    line-height: 1.3;
+  }
+}
+
+/* 3. 次级独立页标题尺度统一：保证 h1 > h2 > h3，避免移动端倒挂 */
+.page-template-content.markdown-body > h1:not(.not-markdown) {
+  font-size: 2.35rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.page-template-content.markdown-body > h2:not(.not-markdown) {
+  font-size: 1.6rem;
+  line-height: 1.35;
+  margin-top: 2.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.page-template-content.markdown-body > h3:not(.not-markdown) {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.page-template-container:has(#miqrogate) .page-template-content > h2 {
+  margin-top: 3.2rem;
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+@media screen and (max-width: 768px) {
+  .page-template-content.markdown-body > h1:not(.not-markdown) {
+    font-size: 1.85rem;
+    line-height: 1.25;
+  }
+
+  .page-template-content.markdown-body > h2:not(.not-markdown) {
+    font-size: 1.35rem;
+    line-height: 1.35;
+    margin-top: 2rem;
+  }
+
+  .page-template-content.markdown-body > h3:not(.not-markdown) {
+    font-size: 1.12rem;
+  }
+
+  .page-template-container:has(#miqrogate) .page-template-content > h2 {
+    margin-top: 2.2rem;
+    font-size: 1.38rem;
+  }
+}
+
+/* 4. 友链页：头像不变形、去掉圆形头像背后的方形灰底、移动端改为单列 */
+.friends-link-container .group img {
+  object-fit: cover;
+}
+
+.friends-link-container .group .bg-third-background-color {
+  background: transparent !important;
+  flex-shrink: 0;
+  padding: 6px;
+  box-sizing: content-box;
+}
+
+.friends-link-container .group > a {
+  display: block;
+  min-width: 0;
+}
+
+.friends-link-container .group > a > div > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 12px;
+}
+
+@media screen and (max-width: 640px) {
+  .friends-link-container > ul.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .friends-link-container > ul.grid > li {
+    min-width: 0;
+    max-width: 100%;
   }
 }
